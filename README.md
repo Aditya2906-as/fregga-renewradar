@@ -6,8 +6,9 @@ RenewRadar is a full-stack MERN app that turns scattered recurring payments (str
 
 | | |
 |---|---|
-| **Live app** | https://TODO-your-app.vercel.app |
-| **API health check** | https://TODO-your-api.onrender.com/api/health |
+| **Live app** | https://fregga-renewradar.vercel.app/ |
+| **API health check** | https://renewradar-api.onrender.com/api/health |
+| **RepoLink** | https://github.com/Aditya2906-as/fregga-renewradar |
 | **Demo login** | `demo@renewradar.app` / `Demo@1234` |
 
 > **Note:** the API runs on a free Render instance that sleeps after 15 minutes of inactivity. The first request after a quiet period can take about a minute. The app is fine after that.
@@ -76,6 +77,7 @@ People forget what they subscribe to. Small recurring charges add up, renewals a
 | ![Dashboard](docs/screenshots/02-dashboard.png) | ![AI Analyser](docs/screenshots/03-analyser.png) |
 | ![Guided tour](docs/screenshots/04-tour.png) | ![Edit form](docs/screenshots/05-form-edit.png) |
 | ![Mobile](docs/screenshots/06-mobile.png) | ![Dark mode](docs/screenshots/07-dark.png) |
+| ![Code0](docs/screenshots/09-code0.png) | ![Dashboard](docs/screenshots/02-dashboard.png)
 
 ## Tech stack
 

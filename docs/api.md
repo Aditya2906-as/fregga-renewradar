@@ -1,6 +1,6 @@
 # API reference
 
-Base URL: `http://localhost:5000/api` (local) or `https://<your-api>.onrender.com/api` (live).
+Base URL: `http://localhost:5000/api` (local) or `https://renewradar-api.onrender.com/api` (live).
 Protected routes need `Authorization: Bearer <token>`.
 
 | Method | Path | Auth | Description |
