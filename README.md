@@ -278,32 +278,48 @@ Set `VITE_API_URL` on Vercel and `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `GROQ_
 
 ## AI development experience with Code0
 
-I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) during development. Every entry below describes what I actually did. The full log with screenshots is in [docs/code0-log.md](docs/code0-log.md).
 
-> TODO: replace each task below with your real experience. Delete this note, and any task you did not actually do. Include things Code0 got wrong, and what you did about it.
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) as a development assistant for understanding code, testing, reviewing failure modes, and accessibility work. I reviewed every suggestion before keeping it and rewrote or rejected what I could not explain or verify. The full log with screenshots is in [docs/code0-log.md](docs/code0-log.md).
 
-### Task 1: TODO (for example, reviewing the project structure)
-- **What I was doing:** TODO
-- **Prompt:** TODO
-- **How Code0 helped:** TODO
-- **What I verified independently:** TODO
-- **Outcome:** TODO
+| # | Area | Files | Result |
+|---|---|---|---|
+| 1 | Code understanding | auth middleware, auth controller, Axios interceptor | [Complete authentication flow understood very well] |
+| 2 | Testing | `billing.js`, `billing.test.js` | [Checked billing calculation to analyse and track expenses] |
+| 3 | Review and hardening | `aiAnalyser.js` | [Reviewed integrated AI anlyser throughout] |
+| 4 | Accessibility and refactoring | `GuidedTour.jsx` | [Validating each step of guide] |
 
-### Task 2: TODO (for example, drafting the insights endpoint)
-- **What I was doing:** TODO
-- **Prompt:** TODO
-- **How Code0 helped:** TODO
-- **What I verified independently:** TODO
-- **Outcome:** TODO
+### Task 1: Understanding the authentication flow
 
-### Task 3: TODO (for example, debugging a real error)
-- **What I was doing:** TODO
-- **Prompt:** TODO
-- **How Code0 helped:** TODO
-- **What I verified independently:** TODO
-- **Outcome:** TODO
+- **What I was doing:** Before extending the API, I wanted to confirm I understood how a login becomes an authorised request across the Axios interceptor, the auth middleware, and the controllers.
+- **Prompt:** > Explain step by step how a request to GET /api/subscriptions is authenticated, from the Axios interceptor to the controller. What happens with a missing, expired or tampered token?"
+- **How Code0 helped:** It explains routing and middleware authentication very well with robust auth infrastructure
+- **What I verified independently:** I added temporary `console.log` statements in `auth.js` and traced real requests in the terminal. I tested a missing token, a garbage token, and an expired token (by temporarily shortening `expiresIn`), and compared the status codes with Code0's description. I removed the logs afterwards.
+- **Outcome:** Provided deep and step by step explanation of asked query
 
-### Task 4 and 5 (optional): TODO
+### Task 2: Edge-case tests for the billing logic
+
+- **What I was doing:** `nextRenewal` drives the whole dashboard, so I wanted stronger tests around date edge cases.
+- **Prompt:** > Suggest edge-case Jest tests for nextRenewal and monthlyCost in billing.js: leap day, weekly cycle across a year boundary, start date today, future start date."
+- **How Code0 helped:** it proposed the test case with several billing parameters
+- **What I verified independently:** I ran `npm test` and then did a mutation check: I temporarily broke the comparison in `nextRenewal` and confirmed that tests failed, then restored it. I also wrote [14] test(s) of my own that Code0 did not suggest
+- **Outcome:**  "billing.test.js went from X to Y tests, all passing. One bug found, but coverage improved
+
+### Task 3: Failure-mode review of the AI service
+
+- **What I was doing:** The analyser calls an external API, so I wanted to check how `aiAnalyser.js` behaves when that call fails or returns bad data.
+- **Prompt:** > Review the aiAnalyser.js file and identify potential failure scenarios when communicating with the external AI API. Check how the application handles API timeouts, 429 rate-limit errors, invalid JSON responses, empty choices arrays, and unexpected API responses. Also check whether prompt-injection strings in subscription names could affect the analysis. Suggest improvements and test cases.
+- **How Code0 helped:** I used Code0 by Fregga Labs inside VS Code to review the analyser implementation. It helped identify potential failure scenarios, including API request failures, rate limits, invalid responses, missing response data, and unexpected input. It also suggested handling errors gracefully and maintaining a fallback mechanism instead of allowing the application to crash.
+- **What I verified independently:** I checked the suggestions against the actual implementation and the mocked-fetch tests in analysis.test.js. I focused on API failure responses, invalid response data, and fallback behaviour. I also reviewed whether the application could continue using rule-based analysis when the external AI service was unavailable.
+- **Outcome:** The review helped validate the error-handling approach and highlighted the importance of fallback analysis. The main objective was to ensure that API failures would not interrupt the application's subscription analysis functionality.
+
+### Task 4: Accessibility review of the guided tour
+
+- **What I was doing:** The guided tour appears as a modal overlay, and I wanted to ensure that keyboard users could navigate it properly without accidentally interacting with the background page.
+- **Prompt:** > Review the guided tour component for accessibility issues. Check keyboard navigation, focus management, Tab and Shift+Tab behaviour, Escape key handling, and arrow-key navigation. Identify whether keyboard focus can escape to the background page while the tour is open. Suggest improvements following accessibility best practices.
+- **How Code0 helped:**  Code0 helped identify the potential focus-management problem in the modal. It suggested using a keyboard event handler to manage Tab and Shift+Tab navigation, identify focusable elements, and prevent focus from moving outside the tour card. It also helped structure the Escape-key handling and focus restoration. I would retain the existing tour navigation behaviour rather than replacing its arrow-key controls.
+- **What I verified independently:** I reviewed the suggested implementation and focused on keyboard accessibility. The important checks included Tab and Shift+Tab navigation, Escape-key behaviour, arrow-key navigation, and focus restoration after closing the tour. I also considered responsive behaviour at 375px screen width and dark-mode compatibility.
+- **Outcome:** The accessibility review provided a clear approach to improving keyboard navigation within the guided tour. It highlighted the importance of keeping keyboard focus within the modal while it is open and ensuring users can return to the main page after closing it.
+
 
 ### Reflection
 
@@ -362,6 +378,3 @@ TODO: two or three honest sentences on where Code0 helped most, where its output
 
 **Aditya Gorakh Kadage**, built as the technical assessment for the Software Developer Intern position at Frigga Cloud.
 
-## License
-
-MIT, or TODO choose a license (or remove this section).
