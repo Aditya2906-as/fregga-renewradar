@@ -13,7 +13,8 @@ api.interceptors.response.use(
   (err) => {
     // Expired or invalid token: clear session and go to login
     if (err.response?.status === 401 && !err.config.url.startsWith('/auth/')) {
-      localStorage.clear();
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
       window.location.href = '/login';
     }
     return Promise.reject(err);

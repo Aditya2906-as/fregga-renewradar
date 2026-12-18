@@ -4,17 +4,29 @@ import { useAuth } from '../context/AuthContext';
 import InsightsPanel from '../components/InsightsPanel';
 import SubscriptionForm from '../components/SubscriptionForm';
 import SubscriptionList from '../components/SubscriptionList';
+import AiAnalyser from '../components/AiAnalyser';
+import GuidedTour from '../components/GuidedTour';
 
 const CATEGORIES = ['Entertainment', 'Music', 'Productivity', 'Education', 'Cloud', 'Fitness', 'Other'];
+const TOUR_KEY = 'rr_tour_seen';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const [subs, setSubs] = useState([]);
   const [insights, setInsights] = useState(null);
   const [filters, setFilters] = useState({ status: 'active', category: '', q: '', sort: 'renewal' });
-  const [editing, setEditing] = useState(null); // null = add mode, object = edit mode
+  const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [version, setVersion] = useState(0); // bumps when data is mutated (tells the analyser it is stale)
+  const [tourOpen, setTourOpen] = useState(() => {
+    try { return !localStorage.getItem(TOUR_KEY); } catch { return false; }
+  });
+
+  const closeTour = () => {
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch { /* storage unavailable */ }
+    setTourOpen(false);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,19 +53,28 @@ export default function Dashboard() {
     if (editing?._id) await api.put(`/subscriptions/${editing._id}`, data);
     else await api.post('/subscriptions', data);
     setEditing(null);
+    setVersion((v) => v + 1);
     await load();
   };
 
-  const remove = async (id) => {
-    if (!window.confirm('Delete this subscription permanently?')) return;
-    await api.delete(`/subscriptions/${id}`);
-    load();
+  // For actions that have no form to show errors in
+  const mutate = async (fn) => {
+    setError('');
+    try {
+      await fn();
+      setVersion((v) => v + 1);
+      await load();
+    } catch (e) {
+      setError(e.response?.data?.message || 'Action failed. Please try again.');
+    }
   };
 
-  const changeStatus = async (id, status) => {
-    await api.patch(`/subscriptions/${id}/status`, { status });
-    load();
+  const remove = (id) => {
+    if (!window.confirm('Delete this subscription permanently?')) return;
+    mutate(() => api.delete(`/subscriptions/${id}`));
   };
+
+  const changeStatus = (id, status) => mutate(() => api.patch(`/subscriptions/${id}/status`, { status }));
 
   const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value });
 
@@ -61,15 +82,22 @@ export default function Dashboard() {
     <div className="container">
       <header>
         <h1>RenewRadar</h1>
-        <span>Hi, {user.name} <button onClick={logout}>Logout</button></span>
+        <span>
+          <button className="btn-help" data-tour="help" onClick={() => setTourOpen(true)}>❓ How to use</button>
+          Hi, {user.name} <button onClick={logout}>Logout</button>
+        </span>
       </header>
 
       {error && <p className="error">{error}</p>}
-      <InsightsPanel insights={insights} loading={loading} />
 
-      <SubscriptionForm key={editing?._id || 'new'} initial={editing} onSubmit={save} onCancel={() => setEditing(null)} />
+      <div data-tour="insights"><InsightsPanel insights={insights} loading={loading} /></div>
+      <div data-tour="analyser"><AiAnalyser version={version} /></div>
 
-      <div className="filters">
+      <div data-tour="form">
+        <SubscriptionForm key={editing?._id || 'new'} initial={editing} onSubmit={save} onCancel={() => setEditing(null)} />
+      </div>
+
+      <div className="filters" data-tour="filters">
         <input placeholder="Search..." value={filters.q} onChange={setFilter('q')} />
         <select value={filters.status} onChange={setFilter('status')}>
           <option value="">All statuses</option>
@@ -89,7 +117,11 @@ export default function Dashboard() {
         </select>
       </div>
 
-      <SubscriptionList subs={subs} loading={loading} onEdit={setEditing} onDelete={remove} onStatus={changeStatus} />
+      <div data-tour="list">
+        <SubscriptionList subs={subs} loading={loading} onEdit={setEditing} onDelete={remove} onStatus={changeStatus} />
+      </div>
+
+      <GuidedTour open={tourOpen} onClose={closeTour} />
     </div>
   );
 }

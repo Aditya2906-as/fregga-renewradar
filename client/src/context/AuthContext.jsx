@@ -14,7 +14,11 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   };
 
-  const logout = () => { localStorage.clear(); setUser(null); };
+  const logout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  setUser(null);
+};
 
   return (
     <AuthContext.Provider
