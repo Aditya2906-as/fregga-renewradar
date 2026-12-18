@@ -37,6 +37,7 @@ export default function AuthForm({ mode }) {
         <input name="password" type="password" placeholder="Password (min 6)" value={form.password}
                onChange={onChange} minLength={6} required />
         {error && <p className="error">{error}</p>}
+        {busy && <p className="muted small">The first request can take up to a minute while the free server wakes up.</p>}
         <button disabled={busy}>{busy ? 'Please wait...' : isLogin ? 'Login' : 'Register'}</button>
       </form>
       <p>

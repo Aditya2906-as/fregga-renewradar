@@ -3,7 +3,13 @@ const cors = require('cors');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
-app.use(cors());
+app.set('trust proxy', 1); // Render puts a proxy in front of the app
+
+// CLIENT_URL can hold several origins separated by commas
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, '')); // browsers never send a trailing slash
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
