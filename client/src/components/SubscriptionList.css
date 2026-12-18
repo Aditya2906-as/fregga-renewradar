@@ -1,0 +1,104 @@
+.subscription-list-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 24px 0;
+  text-align: left;
+}
+
+.subscription-list {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.subscription-list th,
+.subscription-list td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.subscription-list thead th {
+  color: var(--text-h);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.subscription-list tbody th {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.subscription-list-state {
+  padding: 28px 16px;
+  margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.usage-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.usage-dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+.usage-dot.is-filled {
+  background: var(--accent);
+}
+
+.subscription-status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-paused {
+  background: #fff3cd;
+  color: #765900;
+}
+
+.status-cancelled {
+  background: #f3e8e8;
+  color: #823d3d;
+}
+
+.subscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.subscription-actions button {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.subscription-actions button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.subscription-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
