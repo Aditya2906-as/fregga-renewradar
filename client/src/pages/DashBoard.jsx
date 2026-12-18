@@ -124,6 +124,7 @@ export default function Dashboard() {
       <GuidedTour open={tourOpen} onClose={closeTour} />
     </div>
   );
+  
 }
 
-//changes
+//changes maded
